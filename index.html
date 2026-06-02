@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>オンラインじゃんけん</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; background: #f0f0f0; }
+        button { font-size: 24px; margin: 10px; padding: 10px 20px; cursor: pointer; }
+        #status { font-size: 18px; color: #555; margin: 20px; min-height: 24px; }
+        #result { font-size: 28px; font-weight: bold; color: #ff4757; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+    <h1>オンラインじゃんけん</h1>
+    
+    <div id="status">接続中...</div>
+
+    <div id="game-buttons">
+        <button onclick="sendChoice('グー')">✊ グー</button>
+        <button onclick="sendChoice('チョキ')">✌️ チョキ</button>
+        <button onclick="sendChoice('パー')">✋ パー</button>
+    </div>
+
+    <div id="result"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // サーバーに接続（空欄にすることで、開いているドメインに自動接続されます）
+        const socket = io();
+
+        const statusDiv = document.getElementById('status');
+        const resultDiv = document.getElementById('result');
+
+        // サーバーからの状況メッセージを受信
+        socket.on('info', (msg) => {
+            statusDiv.innerText = msg;
+        });
+
+        // サーバーから対戦結果を受信
+        socket.on('result', (data) => {
+            statusDiv.innerText = `自分: ${data.myChoice} ✕ 相手: ${data.enemyChoice}`;
+            resultDiv.innerText = data.msg;
+        });
+
+        // 手を送信する関数
+        function sendChoice(choice) {
+            resultDiv.innerText = ''; // 前回の結果をクリア
+            socket.emit('janken-choice', choice);
+        }
+    </script>
+</body>
+</html>
